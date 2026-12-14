@@ -164,7 +164,12 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                 </div>
 
                 <div className="public-hero-card">
-                    <div className="public-hero-icon">♥</div>
+                    <div className="public-hero-icon" aria-hidden="true">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </div>
                     <h2>Serbisyo para sa Lahat</h2>
                     <p>
                         Dedicated to providing accessible and responsive
@@ -246,7 +251,14 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                     <div className="public-services-grid">
                         {activeServices.map((service, index) => (
                                 <div className="public-service-card" key={service?.id ?? service?.service_name ?? index}>
-                                    <div className="public-service-icon">✦</div>
+                                    <div className="public-service-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                            <polyline points="14 2 14 8 20 8" />
+                                            <line x1="16" y1="13" x2="8" y2="13" />
+                                            <line x1="16" y1="17" x2="8" y2="17" />
+                                        </svg>
+                                    </div>
 
                                     <h3>{service?.service_name ?? "Service"}</h3>
 
@@ -316,19 +328,36 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
             </section>
 
             <section className="public-contact-section" id="contact">
-                <h2>Need Assistance?</h2>
-                <p>
-                    Visit or contact {officeName} for inquiries, document concerns,
-                    and further assistance.
-                </p>
+                <div className="public-contact-copy">
+                    <h2>Need Assistance?</h2>
+                    <p>
+                        Visit or contact {officeName} for inquiries, document concerns,
+                        and further assistance.
+                    </p>
+                    {officeError && <p className="public-error">{officeError}</p>}
+                </div>
                 {(office?.address || office?.email || office?.phone) && (
                     <div className="public-contact-details">
-                        {office?.address && <span>{office.address}</span>}
-                        {office?.email && <a href={`mailto:${office.email}`}>{office.email}</a>}
-                        {office?.phone && <a href={`tel:${office.phone}`}>{office.phone}</a>}
+                        {office?.address && (
+                            <div className="public-contact-item">
+                                <strong>Office Address</strong>
+                                <span>{office.address}</span>
+                            </div>
+                        )}
+                        {office?.email && (
+                            <div className="public-contact-item">
+                                <strong>Email</strong>
+                                <a href={`mailto:${office.email}`}>{office.email}</a>
+                            </div>
+                        )}
+                        {office?.phone && (
+                            <div className="public-contact-item">
+                                <strong>Phone</strong>
+                                <a href={`tel:${office.phone}`}>{office.phone}</a>
+                            </div>
+                        )}
                     </div>
                 )}
-                {officeError && <p className="public-error">{officeError}</p>}
             </section>
 
             <footer className="public-footer">
