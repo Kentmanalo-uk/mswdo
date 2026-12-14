@@ -244,9 +244,19 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                 ) : error ? (
                     <p className="public-error">{error}</p>
                 ) : activeServices.length === 0 ? (
-                    <p className="public-loading">
-                        No services are currently available.
-                    </p>
+                    <div className="public-empty-state">
+                        <svg className="public-empty-art" width="120" height="92" viewBox="0 0 120 92" fill="none" aria-hidden="true">
+                            <rect x="18" y="18" width="84" height="60" rx="12" fill="#ffffff" stroke="#d5e1ea" strokeWidth="1.5" />
+                            <rect x="28" y="30" width="38" height="8" rx="4" fill="#e0f2f1" />
+                            <rect x="28" y="44" width="64" height="6" rx="3" fill="#e8eef3" />
+                            <rect x="28" y="56" width="50" height="6" rx="3" fill="#e8eef3" />
+                            <circle cx="88" cy="24" r="14" fill="#e0f2f1" stroke="#ffffff" strokeWidth="3" />
+                            <path d="M88 18v7m0 3.5v.5" stroke="#087e8b" strokeWidth="2.2" strokeLinecap="round" />
+                        </svg>
+                        <p className="public-loading">
+                            No services are currently available.
+                        </p>
+                    </div>
                 ) : (
                     <div className="public-services-grid">
                         {activeServices.map((service, index) => (
@@ -306,7 +316,15 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                         ))}
                     </div>
                 ) : (
-                    <p className="public-loading">No announcements at this time.</p>
+                    <div className="public-empty-state">
+                        <svg className="public-empty-art" width="120" height="92" viewBox="0 0 120 92" fill="none" aria-hidden="true">
+                            <rect x="20" y="20" width="80" height="56" rx="12" fill="#ffffff" stroke="#d5e1ea" strokeWidth="1.5" />
+                            <path d="M34 40h28M34 50h44M34 60h32" stroke="#d5e1ea" strokeWidth="4" strokeLinecap="round" />
+                            <circle cx="88" cy="26" r="14" fill="#e0f2f1" stroke="#ffffff" strokeWidth="3" />
+                            <path d="M83 28a5 5 0 0 1 10 0c0 3 1.5 4.5 2 5H81c.5-.5 2-2 2-5Z" stroke="#087e8b" strokeWidth="1.8" strokeLinejoin="round" />
+                        </svg>
+                        <p className="public-loading">No announcements at this time.</p>
+                    </div>
                 )}
                 {announcementError && (
                     <p className="public-error">{announcementError}</p>
