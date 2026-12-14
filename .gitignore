@@ -41,5 +41,6 @@ Thumbs.db
 coverage/
 
 # Docker local data
+mswdo.sql
 *.sql
 *.dump

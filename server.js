@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { spawn } = require('child_process');
 const express = require('express');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
@@ -11,8 +12,11 @@ if (fs.existsSync(envPath)) {
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const BACKEND_PORT = Number(process.env.BACKEND_PORT) || 8000;
 const DIST_DIR = path.join(__dirname, 'frontend', 'dist');
 const INDEX_HTML = path.join(DIST_DIR, 'index.html');
+const BACKEND_DIR = path.join(__dirname, 'backend');
+const BACKEND_PUBLIC = path.join(BACKEND_DIR, 'public');
 const API_URL = (process.env.API_URL || '').trim().replace(/\/+$/, '');
 
 app.disable('x-powered-by');
@@ -21,14 +25,55 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
-if (API_URL) {
-  app.use(
-    createProxyMiddleware({
-      target: API_URL,
-      changeOrigin: true,
-      pathFilter: '/api',
-    })
-  );
+let proxyTarget = API_URL;
+let phpProcess = null;
+let phpUnavailableReason = '';
+
+if (!proxyTarget && fs.existsSync(path.join(BACKEND_PUBLIC, 'index.php'))) {
+  if (!fs.existsSync(path.join(BACKEND_DIR, 'vendor', 'autoload.php'))) {
+    phpUnavailableReason = 'backend/vendor is missing. Run "composer install" in backend/ or set API_URL.';
+    console.warn(phpUnavailableReason);
+  } else {
+    proxyTarget = `http://127.0.0.1:${BACKEND_PORT}`;
+    phpProcess = spawn(
+      'php',
+      ['-S', `127.0.0.1:${BACKEND_PORT}`, '-t', BACKEND_PUBLIC],
+      { cwd: BACKEND_DIR, stdio: 'inherit' }
+    );
+    phpProcess.on('error', (err) => {
+      phpUnavailableReason = `Unable to start PHP backend (${err.message}). Host backend/ on PHP hosting and set API_URL.`;
+      console.error(phpUnavailableReason);
+      phpProcess = null;
+    });
+    const stopPhp = () => {
+      if (phpProcess && !phpProcess.killed) {
+        phpProcess.kill();
+      }
+    };
+    process.on('exit', stopPhp);
+    process.on('SIGINT', () => { stopPhp(); process.exit(0); });
+    process.on('SIGTERM', () => { stopPhp(); process.exit(0); });
+  }
+}
+
+if (proxyTarget) {
+  const apiProxy = createProxyMiddleware({
+    target: proxyTarget,
+    changeOrigin: true,
+    pathFilter: '/api',
+  });
+  app.use((req, res, next) => {
+    if (phpUnavailableReason && req.path.startsWith('/api')) {
+      return res.status(503).json({ message: phpUnavailableReason });
+    }
+    return apiProxy(req, res, next);
+  });
+} else {
+  app.use('/api', (_req, res) => {
+    res.status(503).json({
+      message: phpUnavailableReason || 'Backend API_URL is not configured on the Node.js server.',
+    });
+  });
 }
 
 app.use(
@@ -49,7 +94,7 @@ app.get('*', (_req, res) => {
 
 app.listen(PORT, () => {
   console.log(`MSWDO Portal server listening on port ${PORT}`);
-  if (API_URL) {
-    console.log(`Proxying /api requests to ${API_URL}`);
+  if (proxyTarget) {
+    console.log(`Proxying /api requests to ${proxyTarget}`);
   }
 });
