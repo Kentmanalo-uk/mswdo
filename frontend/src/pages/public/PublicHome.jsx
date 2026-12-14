@@ -113,11 +113,8 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
             </nav>
 
             <section className="public-hero" id="home">
+                <div className="public-hero-inner">
                 <div className="public-hero-content">
-                    <span className="public-eyebrow">
-                        {officeName.toUpperCase()}
-                    </span>
-
                     <h1>
                         Making public support
                         <span> accessible, clear, and efficient.</span>
@@ -186,6 +183,7 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                     </div>
                     <span>MSWDO Online Service Portal</span>
                 </div>
+                </div>
             </section>
 
             <section className="public-metrics-section" aria-label="Portal highlights">
@@ -205,7 +203,6 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
 
             <section className="public-steps-section">
                 <div className="public-section-heading">
-                    <span>HOW IT WORKS</span>
                     <h2>Simple steps to get the support you need</h2>
                 </div>
 
@@ -230,7 +227,6 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
 
             <section className="public-services-section" id="services">
                 <div className="public-section-heading">
-                    <span>OUR SERVICES</span>
                     <h2>Available Social Welfare Services</h2>
                     <p>
                         Explore the services offered by the Municipal Social
@@ -280,7 +276,6 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
 
             <section className="public-announcements-section" id="announcements">
                 <div className="public-section-heading">
-                    <span>MSWDO UPDATES</span>
                     <h2>Announcements</h2>
                     <p>Office updates and notices for our clients.</p>
                 </div>
@@ -308,7 +303,6 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
 
             <section className="public-about-section" id="about">
                 <div>
-                    <span>ABOUT MSWDO</span>
                     <h2>Committed to helping families and communities thrive.</h2>
                 </div>
 
