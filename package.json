@@ -10,11 +10,14 @@
   "scripts": {
     "build": "npm --prefix frontend install --include=dev && npm --prefix frontend run build && node scripts/postbuild.js",
     "start": "node server.js",
+    "test": "node --test tests/api.test.js && npm --prefix frontend test",
     "dev": "npm --prefix frontend run dev"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "http-proxy-middleware": "^3.0.3"
+    "http-proxy-middleware": "^3.0.3",
+    "mysql2": "^3.26.6"
   }
 }

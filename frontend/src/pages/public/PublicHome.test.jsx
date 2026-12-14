@@ -164,4 +164,26 @@ describe("PublicHome", () => {
             expect(screen.getByText("Office Advisory")).toBeInTheDocument();
         });
     });
+
+    it("renders fallback error states safely when API requests fail with 502", async () => {
+        api.get.mockRejectedValue({
+            response: { status: 502, data: { message: "Backend unavailable." } },
+        });
+
+        render(
+            <PublicHome
+                onApply={noop}
+                onTrack={noop}
+                onUpload={noop}
+                onClientLogin={noop}
+            />
+        );
+
+        await waitFor(() => {
+            expect(screen.getAllByText("Backend unavailable.")).toHaveLength(3);
+        });
+
+        expect(screen.getByText("MSWDO")).toBeInTheDocument();
+        expect(screen.getByText("No announcements at this time.")).toBeInTheDocument();
+    });
 });
