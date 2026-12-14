@@ -38,7 +38,11 @@ if (!proxyTarget && fs.existsSync(path.join(BACKEND_PUBLIC, 'index.php'))) {
     phpProcess = spawn(
       'php',
       ['-S', `127.0.0.1:${BACKEND_PORT}`, '-t', BACKEND_PUBLIC],
-      { cwd: BACKEND_DIR, stdio: 'inherit' }
+      {
+        cwd: BACKEND_DIR,
+        stdio: 'inherit',
+        env: { ...process.env, PHP_CLI_SERVER_WORKERS: '4' },
+      }
     );
     phpProcess.on('error', (err) => {
       phpUnavailableReason = `Unable to start PHP backend (${err.message}). Host backend/ on PHP hosting and set API_URL.`;
@@ -61,6 +65,16 @@ if (proxyTarget) {
     target: proxyTarget,
     changeOrigin: true,
     pathFilter: '/api',
+    proxyTimeout: 15000,
+    on: {
+      error: (err, _req, res) => {
+        if (!res.headersSent) {
+          res.status(502).json({
+            message: `Backend proxy error: ${err.code || err.message}`,
+          });
+        }
+      },
+    },
   });
   app.use((req, res, next) => {
     if (phpUnavailableReason && req.path.startsWith('/api')) {
