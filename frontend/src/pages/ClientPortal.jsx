@@ -26,12 +26,17 @@ function ClientPortal({ initialUser, onLogout }) {
                     api.get("/client/service-requests"),
                 ]);
                 if (!isCurrent) return;
-                setUser(profileResponse.data.data);
-                setRequests(requestResponse.data.data || []);
-                localStorage.setItem("client_user", JSON.stringify(profileResponse.data.data));
+                const profileData = profileResponse?.data?.data;
+                if (profileData && typeof profileData === "object" && !Array.isArray(profileData)) {
+                    setUser(profileData);
+                    localStorage.setItem("client_user", JSON.stringify(profileData));
+                }
+                const requestData = requestResponse?.data?.data;
+                setRequests(Array.isArray(requestData) ? requestData : []);
                 try {
                     const announcementResponse = await api.get("/announcements");
-                    if (isCurrent) setAnnouncements(announcementResponse.data.data || []);
+                    const announcementData = announcementResponse?.data?.data;
+                    if (isCurrent) setAnnouncements(Array.isArray(announcementData) ? announcementData : []);
                 } catch {
                     if (isCurrent) setError("Your account loaded, but announcements are currently unavailable.");
                 }

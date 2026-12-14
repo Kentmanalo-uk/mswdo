@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
 
+const DEFAULT_OFFICE = {
+    name: "Municipal Social Welfare and Development Office",
+    address: "",
+    email: "",
+    phone: "",
+};
+
 function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
     const [services, setServices] = useState([]);
     const [announcements, setAnnouncements] = useState([]);
-    const [office, setOffice] = useState({
-        name: "Municipal Social Welfare and Development Office",
-        address: "",
-        email: "",
-        phone: "",
-    });
+    const [office, setOffice] = useState(DEFAULT_OFFICE);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [announcementError, setAnnouncementError] = useState("");
@@ -19,7 +21,8 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
         const fetchServices = async () => {
             try {
                 const response = await api.get("/services");
-                setServices(response.data.data || []);
+                const data = response?.data?.data;
+                setServices(Array.isArray(data) ? data : []);
             } catch (err) {
                 setError(
                     err.response?.data?.message ||
@@ -37,7 +40,8 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
         const fetchAnnouncements = async () => {
             try {
                 const response = await api.get("/announcements");
-                setAnnouncements(response.data.data || []);
+                const data = response?.data?.data;
+                setAnnouncements(Array.isArray(data) ? data : []);
             } catch (err) {
                 setAnnouncementError(
                     err.response?.data?.message ||
@@ -53,7 +57,16 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
         const fetchOfficeProfile = async () => {
             try {
                 const response = await api.get("/office-profile");
-                setOffice(response.data.data);
+                const data = response?.data?.data;
+                if (data && typeof data === "object" && !Array.isArray(data)) {
+                    setOffice({
+                        ...DEFAULT_OFFICE,
+                        ...data,
+                        name: data.name || DEFAULT_OFFICE.name,
+                    });
+                } else {
+                    setOffice(DEFAULT_OFFICE);
+                }
             } catch (err) {
                 setOfficeError(
                     err.response?.data?.message ||
@@ -65,13 +78,19 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
         fetchOfficeProfile();
     }, []);
 
+    const officeName = office?.name || DEFAULT_OFFICE.name;
+    const activeServices = Array.isArray(services)
+        ? services.filter((service) => service?.is_active)
+        : [];
+    const safeAnnouncements = Array.isArray(announcements) ? announcements : [];
+
     return (
         <div className="public-home">
             <nav className="public-navbar">
                 <div className="public-brand">
                     <div className="public-logo">MS</div>
                     <div>
-                        <h2>{office.name === "Municipal Social Welfare and Development Office" ? "MSWDO" : office.name}</h2>
+                        <h2>{officeName === DEFAULT_OFFICE.name ? "MSWDO" : officeName}</h2>
                         <span>Online Services Portal</span>
                     </div>
                 </div>
@@ -96,7 +115,7 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
             <section className="public-hero" id="home">
                 <div className="public-hero-content">
                     <span className="public-eyebrow">
-                        {office.name.toUpperCase()}
+                        {officeName.toUpperCase()}
                     </span>
 
                     <h1>
@@ -223,33 +242,31 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                     <p className="public-loading">Loading services...</p>
                 ) : error ? (
                     <p className="public-error">{error}</p>
-                ) : services.filter((service) => service.is_active).length === 0 ? (
+                ) : activeServices.length === 0 ? (
                     <p className="public-loading">
                         No services are currently available.
                     </p>
                 ) : (
                     <div className="public-services-grid">
-                        {services
-                            .filter((service) => service.is_active)
-                            .map((service) => (
-                                <div className="public-service-card" key={service.id}>
+                        {activeServices.map((service, index) => (
+                                <div className="public-service-card" key={service?.id ?? service?.service_name ?? index}>
                                     <div className="public-service-icon">✦</div>
 
-                                    <h3>{service.service_name}</h3>
+                                    <h3>{service?.service_name ?? "Service"}</h3>
 
                                     <p>
-                                        {service.description ||
+                                        {service?.description ||
                                             "Contact the MSWDO office for more information."}
                                     </p>
 
                                     <div className="public-requirements">
                                         <strong>Requirements</strong>
                                         <p>
-                                            {service.requirements ||
+                                            {service?.requirements ||
                                                 "Please contact the MSWDO office."}
                                         </p>
                                     </div>
-                                    {service.eligibility && (
+                                    {service?.eligibility && (
                                         <div className="public-requirements">
                                             <strong>Eligibility</strong>
                                             <p>{service.eligibility}</p>
@@ -267,17 +284,17 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
                     <h2>Announcements</h2>
                     <p>Office updates and notices for our clients.</p>
                 </div>
-                {announcements.length ? (
+                {safeAnnouncements.length ? (
                     <div className="public-announcements-grid">
-                        {announcements.map((announcement) => (
-                            <article className="public-announcement-card" key={announcement.id}>
+                        {safeAnnouncements.map((announcement, index) => (
+                            <article className="public-announcement-card" key={announcement?.id ?? announcement?.title ?? index}>
                                 <span className="public-announcement-date">
-                                    {announcement.published_at
+                                    {announcement?.published_at
                                         ? new Date(announcement.published_at).toLocaleDateString()
                                         : "MSWDO NOTICE"}
                                 </span>
-                                <h3>{announcement.title}</h3>
-                                <p>{announcement.content}</p>
+                                <h3>{announcement?.title ?? "Announcement"}</h3>
+                                <p>{announcement?.content ?? ""}</p>
                             </article>
                         ))}
                     </div>
@@ -307,22 +324,22 @@ function PublicHome({ onApply, onTrack, onUpload, onClientLogin }) {
             <section className="public-contact-section" id="contact">
                 <h2>Need Assistance?</h2>
                 <p>
-                    Visit or contact {office.name} for inquiries, document concerns,
+                    Visit or contact {officeName} for inquiries, document concerns,
                     and further assistance.
                 </p>
-                {(office.address || office.email || office.phone) && (
+                {(office?.address || office?.email || office?.phone) && (
                     <div className="public-contact-details">
-                        {office.address && <span>{office.address}</span>}
-                        {office.email && <a href={`mailto:${office.email}`}>{office.email}</a>}
-                        {office.phone && <a href={`tel:${office.phone}`}>{office.phone}</a>}
+                        {office?.address && <span>{office.address}</span>}
+                        {office?.email && <a href={`mailto:${office.email}`}>{office.email}</a>}
+                        {office?.phone && <a href={`tel:${office.phone}`}>{office.phone}</a>}
                     </div>
                 )}
                 {officeError && <p className="public-error">{officeError}</p>}
             </section>
 
             <footer className="public-footer">
-                <strong>{office.name} Online Services Portal</strong>
-                <span>© 2026 {office.name}</span>
+                <strong>{officeName} Online Services Portal</strong>
+                <span>© 2026 {officeName}</span>
             </footer>
         </div>
     );

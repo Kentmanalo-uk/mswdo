@@ -22,10 +22,11 @@ function ServiceApplication({ clientUser, onSubmitted }) {
         const fetchServices = async () => {
             try {
                 const response = await api.get("/services");
+                const data = response?.data?.data;
                 setServices(
-                    (response.data.data || []).filter(
-                        (service) => service.is_active
-                    )
+                    Array.isArray(data)
+                        ? data.filter((service) => service?.is_active)
+                        : []
                 );
             } catch (err) {
                 setError(
